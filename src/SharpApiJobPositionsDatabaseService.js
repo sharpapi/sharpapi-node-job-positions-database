@@ -5,6 +5,15 @@ const { SharpApiCoreService } = require('@sharpapi/sharpapi-node-core');
  */
 class SharpApiJobPositionsDatabaseService extends SharpApiCoreService {
   /**
+   * Creates a new SharpApiJobPositionsDatabaseService instance
+   * @param {string} apiKey - Your SharpAPI API key
+   * @param {string} [apiBaseUrl='https://sharpapi.com/api/v1'] - API base URL
+   */
+  constructor(apiKey, apiBaseUrl = 'https://sharpapi.com/api/v1') {
+    super(apiKey, apiBaseUrl, '@sharpapi/sharpapi-node-job-positions-database/1.0.1');
+  }
+
+  /**
    * Get list of all available job positions
    *
    * @returns {Promise<object>} - List of job positions
