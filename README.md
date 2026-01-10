@@ -79,7 +79,7 @@ processText();
 
 ### Methods
 
-This utility provides synchronous data access. Refer to the [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsVm) for query parameters and response format.
+This utility provides synchronous data access. Refer to the [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsec) for query parameters and response format.
 
 ### Response Format
 
@@ -124,7 +124,7 @@ For more examples, visit the [Product Page](https://sharpapi.com/en/catalog/util
 **GET** `/utilities/job_positions_list`
 
 For detailed API specifications, refer to:
-- [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsVm)
+- [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsec)
 - [Product Page](https://sharpapi.com/en/catalog/utility/job-positions-api)
 
 ---
@@ -134,7 +134,6 @@ For detailed API specifications, refer to:
 - [@sharpapi/sharpapi-node-related-job-positions](https://www.npmjs.com/package/@sharpapi/sharpapi-node-related-job-positions)
 - [@sharpapi/sharpapi-node-job-description](https://www.npmjs.com/package/@sharpapi/sharpapi-node-job-description)
 - [@sharpapi/sharpapi-node-skills-database](https://www.npmjs.com/package/@sharpapi/sharpapi-node-skills-database)
-- [@sharpapi/sharpapi-node-client](https://www.npmjs.com/package/@sharpapi/sharpapi-node-client) - Full SharpAPI SDK
 
 ---
 
