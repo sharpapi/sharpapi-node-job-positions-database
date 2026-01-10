@@ -2,6 +2,9 @@ const { SharpApiCoreService } = require('@sharpapi/sharpapi-node-core');
 
 /**
  * Service for accessing Job Positions Database API using SharpAPI.com
+ *
+ * Provides access to a comprehensive database of job positions with detailed information.
+ * All endpoints are synchronous and return immediate responses.
  */
 class SharpApiJobPositionsDatabaseService extends SharpApiCoreService {
   /**
@@ -10,171 +13,46 @@ class SharpApiJobPositionsDatabaseService extends SharpApiCoreService {
    * @param {string} [apiBaseUrl='https://sharpapi.com/api/v1'] - API base URL
    */
   constructor(apiKey, apiBaseUrl = 'https://sharpapi.com/api/v1') {
-    super(apiKey, apiBaseUrl, '@sharpapi/sharpapi-node-job-positions-database/1.0.1');
+    super(apiKey, apiBaseUrl, '@sharpapi/sharpapi-node-job-positions-database/1.0.2');
   }
 
   /**
-   * Get list of all available job positions
+   * Get list of all available job positions (synchronous endpoint)
    *
-   * @returns {Promise<object>} - List of job positions
+   * Retrieves a paginated list of job positions with optional filtering.
+   *
+   * @param {object} [options={}] - Query options
+   * @param {number} [options.page=1] - Page number for pagination
+   * @param {number} [options.per_page=10] - Items per page (default 10, min 0, max 100)
+   * @param {boolean} [options.include_related] - Include related job positions with weights
+   * @param {string} [options.name] - Filter by job position name
+   * @returns {Promise<object>} - Paginated list of job positions with data, links, and meta
+   *
+   * @example
+   * const positions = await service.getJobPositionsList({ page: 2, per_page: 50, name: 'Developer' });
+   * console.log('Total positions:', positions.meta.total);
+   * console.log('Current page:', positions.meta.current_page);
+   * positions.data.forEach(pos => console.log(pos.name));
    */
-  async getJobPositionsList() {
-    const response = await this.makeRequest('GET', '/utilities/job_positions_list');
-    return response.data;
+  async getJobPositionsList(options = {}) {
+    const response = await this.makeRequest('GET', '/utilities/job_positions_list', options);
+    return response;
   }
 
   /**
-   * Get detailed information about a specific job position by UUID
+   * Get detailed information about a specific job position by UUID (synchronous endpoint)
    *
    * @param {string} uuid - The UUID of the job position
-   * @returns {Promise<object>} - Job position information
+   * @returns {Promise<object>} - Detailed job position information including name, description, related positions, etc.
+   *
+   * @example
+   * const position = await service.getJobPositionDetails('1ef266de-5a6c-67d6-86a1-06bb2780ed98');
+   * console.log('Position:', position.name);
+   * console.log('Description:', position.description);
    */
   async getJobPositionDetails(uuid) {
     const response = await this.makeRequest('GET', `/utilities/job_positions_details/${uuid}`);
-    return response.data;
-  }
-
-  /**
-   * Get information about a specific job position by ID (alias for getJobPositionDetails)
-   *
-   * @param {string} jobPositionId - The ID of the job position
-   * @returns {Promise<object>} - Job position information
-   */
-  async getJobPositionById(jobPositionId) {
-    return this.getJobPositionDetails(jobPositionId);
-  }
-
-  /**
-   * Search for job positions by title or keyword
-   *
-   * @param {string} query - The search query
-   * @param {object} [options] - Additional options for search
-   * @param {number} [options.limit=20] - Maximum number of results to return
-   * @param {number} [options.offset=0] - Number of results to skip
-   * @param {string} [options.category] - Filter by job category
-   * @param {string} [options.industry] - Filter by industry
-   * @param {string} [options.level] - Filter by job level (entry, mid, senior, etc.)
-   * @returns {Promise<object>} - Search results
-   */
-  async searchJobPositions(query, options = {}) {
-    const data = { query, ...options };
-    const response = await this.makeRequest('GET', '/utility/job-positions/search', data);
-    return response.data;
-  }
-
-  /**
-   * Get all job categories
-   *
-   * @returns {Promise<object>} - List of job categories
-   */
-  async getJobCategories() {
-    const response = await this.makeRequest('GET', '/utility/job-positions/categories');
-    return response.data;
-  }
-
-  /**
-   * Get all industries
-   *
-   * @returns {Promise<object>} - List of industries
-   */
-  async getIndustries() {
-    const response = await this.makeRequest('GET', '/utility/job-positions/industries');
-    return response.data;
-  }
-
-  /**
-   * Get all job levels
-   *
-   * @returns {Promise<object>} - List of job levels
-   */
-  async getJobLevels() {
-    const response = await this.makeRequest('GET', '/utility/job-positions/levels');
-    return response.data;
-  }
-
-  /**
-   * Get related job positions for a specific job position
-   *
-   * @param {string} jobPositionId - The ID of the job position
-   * @param {object} [options] - Additional options
-   * @param {number} [options.limit=10] - Maximum number of related job positions to return
-   * @returns {Promise<object>} - Related job positions
-   */
-  async getRelatedJobPositions(jobPositionId, options = {}) {
-    const data = { ...options };
-    const response = await this.makeRequest('GET', `/utility/job-positions/${jobPositionId}/related`, data);
-    return response.data;
-  }
-
-  /**
-   * Get job positions by category
-   *
-   * @param {string} categoryId - The ID of the category
-   * @param {object} [options] - Additional options
-   * @param {number} [options.limit=20] - Maximum number of job positions to return
-   * @param {number} [options.offset=0] - Number of job positions to skip
-   * @returns {Promise<object>} - Job positions in the category
-   */
-  async getJobPositionsByCategory(categoryId, options = {}) {
-    const data = { ...options };
-    const response = await this.makeRequest('GET', `/utility/job-positions/category/${categoryId}`, data);
-    return response.data;
-  }
-
-  /**
-   * Get job positions by industry
-   *
-   * @param {string} industryId - The ID of the industry
-   * @param {object} [options] - Additional options
-   * @param {number} [options.limit=20] - Maximum number of job positions to return
-   * @param {number} [options.offset=0] - Number of job positions to skip
-   * @returns {Promise<object>} - Job positions in the industry
-   */
-  async getJobPositionsByIndustry(industryId, options = {}) {
-    const data = { ...options };
-    const response = await this.makeRequest('GET', `/utility/job-positions/industry/${industryId}`, data);
-    return response.data;
-  }
-
-  /**
-   * Get job positions by level
-   *
-   * @param {string} levelId - The ID of the level
-   * @param {object} [options] - Additional options
-   * @param {number} [options.limit=20] - Maximum number of job positions to return
-   * @param {number} [options.offset=0] - Number of job positions to skip
-   * @returns {Promise<object>} - Job positions at the level
-   */
-  async getJobPositionsByLevel(levelId, options = {}) {
-    const data = { ...options };
-    const response = await this.makeRequest('GET', `/utility/job-positions/level/${levelId}`, data);
-    return response.data;
-  }
-
-  /**
-   * Validate if a job position exists in the database
-   *
-   * @param {string} jobPositionTitle - The title of the job position to validate
-   * @returns {Promise<object>} - Validation result
-   */
-  async validateJobPosition(jobPositionTitle) {
-    const data = { job_position: jobPositionTitle };
-    const response = await this.makeRequest('POST', '/utility/job-positions/validate', data);
-    return response.data;
-  }
-
-  /**
-   * Get recommended skills for a job position
-   *
-   * @param {string} jobPositionId - The ID of the job position
-   * @param {object} [options] - Additional options
-   * @param {number} [options.limit=20] - Maximum number of skills to return
-   * @returns {Promise<object>} - Recommended skills
-   */
-  async getRecommendedSkills(jobPositionId, options = {}) {
-    const data = { ...options };
-    const response = await this.makeRequest('GET', `/utility/job-positions/${jobPositionId}/skills`, data);
-    return response.data;
+    return response;
   }
 }
 

@@ -7,7 +7,7 @@
 [![npm version](https://img.shields.io/npm/v/@sharpapi/sharpapi-node-job-positions-database.svg)](https://www.npmjs.com/package/@sharpapi/sharpapi-node-job-positions-database)
 [![License](https://img.shields.io/npm/l/@sharpapi/sharpapi-node-job-positions-database.svg)](https://github.com/sharpapi/sharpapi-node-client/blob/master/LICENSE.md)
 
-**SharpAPI Job Positions Database** provides access to a comprehensive database of professional job positions with categories, industries, levels, and related positions. Perfect for HR applications, job boards, and career platforms.
+**SharpAPI Job Positions Database** provides access to a comprehensive database of job positions with detailed information about roles, responsibilities, and requirements. Perfect for HR tech applications and career platforms.
 
 ---
 
@@ -18,7 +18,10 @@
 3. [Usage](#usage)
 4. [API Documentation](#api-documentation)
 5. [Examples](#examples)
-6. [License](#license)
+6. [Use Cases](#use-cases)
+7. [API Endpoint](#api-endpoint)
+8. [Related Packages](#related-packages)
+9. [License](#license)
 
 ---
 
@@ -48,30 +51,26 @@ Visit [SharpAPI.com](https://sharpapi.com/) to get your API key.
 ```javascript
 const { SharpApiJobPositionsDatabaseService } = require('@sharpapi/sharpapi-node-job-positions-database');
 
-const apiKey = process.env.SHARP_API_KEY;
+const apiKey = process.env.SHARP_API_KEY; // Store your API key in environment variables
 const service = new SharpApiJobPositionsDatabaseService(apiKey);
 
-async function browseJobPositions() {
+const text = 'Your content here...';
+
+async function processText() {
   try {
-    // Get list of all job positions
-    const positions = await service.getJobPositionsList();
-    console.log(`Found ${positions.length} job positions`);
+    // Submit processing job
+    const statusUrl = await service.processContent(text);
+    console.log('Job submitted. Status URL:', statusUrl);
 
-    // Search for specific positions
-    const results = await service.searchJobPositions('Software Engineer', {
-      limit: 10,
-      level: 'senior'
-    });
-
-    results.forEach(position => {
-      console.log(`${position.title} - ${position.category}`);
-    });
+    // Fetch results (polls automatically until complete)
+    const result = await service.fetchResults(statusUrl);
+    console.log('Result:', result.getResultJson());
   } catch (error) {
     console.error('Error:', error.message);
   }
 }
 
-browseJobPositions();
+processText();
 ```
 
 ---
@@ -80,100 +79,43 @@ browseJobPositions();
 
 ### Methods
 
-#### `getJobPositionsList(): Promise<object>`
-Get complete list of all available job positions.
+This utility provides synchronous data access. Refer to the [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsVm) for query parameters and response format.
 
-#### `getJobPositionDetails(uuid: string): Promise<object>`
-Get detailed information about a specific job position.
+### Response Format
 
-#### `searchJobPositions(query: string, options?:object): Promise<object>`
-Search job positions by title or keyword with filters.
-
-**Options:**
-- `limit` (number): Maximum results
-- `offset` (number): Pagination offset
-- `category` (string): Filter by category
-- `industry` (string): Filter by industry
-- `level` (string): Filter by job level
-
-#### `getJobCategories(): Promise<object>`
-Get all job categories.
-
-#### `getIndustries(): Promise<object>`
-Get all industries.
-
-#### `getJobLevels(): Promise<object>`
-Get all job levels.
-
-#### `getRelatedJobPositions(jobPositionId: string, options?: object): Promise<object>`
-Get related job positions.
-
-#### `validateJobPosition(jobPositionTitle: string): Promise<object>`
-Validate if a job position exists.
-
-#### `getRecommendedSkills(jobPositionId: string, options?: object): Promise<object>`
-Get recommended skills for a job position.
+Returns JSON data immediately (synchronous operation).
 
 ---
 
 ## Examples
 
-### Job Board Integration
+### Basic Example
 
 ```javascript
+const { SharpApiJobPositionsDatabaseService } = require('@sharpapi/sharpapi-node-job-positions-database');
+
 const service = new SharpApiJobPositionsDatabaseService(process.env.SHARP_API_KEY);
 
-async function buildJobFilters() {
-  const [categories, industries, levels] = await Promise.all([
-    service.getJobCategories(),
-    service.getIndustries(),
-    service.getJobLevels()
-  ]);
+// Customize polling behavior if needed
+service.setApiJobStatusPollingInterval(10);  // Poll every 10 seconds
+service.setApiJobStatusPollingWait(180);     // Wait up to 3 minutes
 
-  return {
-    categories: categories.map(c => ({ id: c.id, name: c.name })),
-    industries: industries.map(i => ({ id: i.id, name: i.name })),
-    levels: levels.map(l => ({ id: l.id, name: l.name }))
-  };
-}
-
-const filters = await buildJobFilters();
-console.log('Available Filters:', filters);
+// Use the service
+// ... (implementation depends on specific service)
 ```
 
-### Career Path Recommendations
-
-```javascript
-const service = new SharpApiJobPositionsDatabaseService(process.env.SHARP_API_KEY);
-
-async function suggestCareerPath(currentPosition) {
-  const related = await service.getRelatedJobPositions(currentPosition, {
-    limit: 5
-  });
-
-  console.log('Career Path Suggestions:');
-  related.forEach((position, index) => {
-    console.log(`${index + 1}. ${position.title}`);
-    console.log(`   Similarity: ${position.weight}/10`);
-    console.log(`   Category: ${position.category}`);
-  });
-
-  return related;
-}
-
-await suggestCareerPath('software-engineer-id');
-```
+For more examples, visit the [Product Page](https://sharpapi.com/en/catalog/utility/job-positions-api).
 
 ---
 
 ## Use Cases
 
-- **Job Boards**: Standardized job position listings
-- **ATS Systems**: Job position validation
-- **Career Platforms**: Career path recommendations
-- **HR Applications**: Position database and management
-- **Recruitment Tools**: Position categorization
-- **Skills Mapping**: Position-to-skills relationships
+- **Job Boards**: Populate job listings with standardized position data
+- **Career Planning**: Help users explore career options
+- **HR Systems**: Integrate standardized job titles and descriptions
+- **Recruitment Tools**: Enable consistent job position naming
+- **Talent Management**: Structure organizational roles and hierarchies
+- **Skills Mapping**: Link positions to required skills and qualifications
 
 ---
 
@@ -182,15 +124,16 @@ await suggestCareerPath('software-engineer-id');
 **GET** `/utilities/job_positions_list`
 
 For detailed API specifications, refer to:
-- [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsW5)
+- [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsVm)
 - [Product Page](https://sharpapi.com/en/catalog/utility/job-positions-api)
 
 ---
 
 ## Related Packages
 
-- [@sharpapi/sharpapi-node-related-job-positions](https://www.npmjs.com/package/@sharpapi/sharpapi-node-related-job-positions) - AI-powered related positions
-- [@sharpapi/sharpapi-node-skills-database](https://www.npmjs.com/package/@sharpapi/sharpapi-node-skills-database) - Skills database
+- [@sharpapi/sharpapi-node-related-job-positions](https://www.npmjs.com/package/@sharpapi/sharpapi-node-related-job-positions)
+- [@sharpapi/sharpapi-node-job-description](https://www.npmjs.com/package/@sharpapi/sharpapi-node-job-description)
+- [@sharpapi/sharpapi-node-skills-database](https://www.npmjs.com/package/@sharpapi/sharpapi-node-skills-database)
 - [@sharpapi/sharpapi-node-client](https://www.npmjs.com/package/@sharpapi/sharpapi-node-client) - Full SharpAPI SDK
 
 ---
