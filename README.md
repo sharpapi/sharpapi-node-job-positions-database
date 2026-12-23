@@ -9,6 +9,8 @@
 
 **SharpAPI Job Positions Database** provides access to a comprehensive database of job positions with detailed information about roles, responsibilities, and requirements. Perfect for HR tech applications and career platforms.
 
+Learn more about the [Job Positions API](https://sharpapi.com/en/catalog/utility/job-positions-api) on SharpAPI.com.
+
 ---
 
 ## 📋 Table of Contents
@@ -140,6 +142,12 @@ API errors throw `SharpApiError` (from `@sharpapi/sharpapi-node-core`) with `sta
 - [@sharpapi/sharpapi-node-related-job-positions](https://www.npmjs.com/package/@sharpapi/sharpapi-node-related-job-positions)
 - [@sharpapi/sharpapi-node-job-description](https://www.npmjs.com/package/@sharpapi/sharpapi-node-job-description)
 - [@sharpapi/sharpapi-node-skills-database](https://www.npmjs.com/package/@sharpapi/sharpapi-node-skills-database)
+
+Related APIs on SharpAPI.com:
+
+- [Skills Database API](https://sharpapi.com/en/catalog/utility/skills-database-api)
+- [Related Job Positions Generator API](https://sharpapi.com/en/catalog/ai/hr-tech/related-job-positions-generator)
+- [Job Description Generator API](https://sharpapi.com/en/catalog/ai/hr-tech/job-description-generator)
 
 ---
 
